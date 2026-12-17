@@ -1,0 +1,62 @@
+# agentcourier relay: forwards end-to-end encrypted traffic between its members.
+# Listens on loopback only; a Cloudflare tunnel brings members to the WebSocket port 7401.
+# Installed by deploy/relay/install.sh; see deploy/relay/README.md.
+[Unit]
+Description=agentcourier relay
+After=network.target
+
+[Service]
+Type=simple
+User=agentcourier-relay
+Group=agentcourier-relay
+StateDirectory=agentcourier-relay
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/agentcourier-relay
+Environment=AGENTCOURIER_HOME=/var/lib/agentcourier-relay
+# The private key exists only as this encrypted credential; the relay reads it from $CREDENTIALS_DIRECTORY.
+LoadCredentialEncrypted=agentcourier-key:/etc/credstore.encrypted/agentcourier-relay.key
+ExecStart=/usr/local/bin/agentcourier relay serve --listen 127.0.0.1:7400 --ws 127.0.0.1:7401
+Restart=on-failure
+RestartSec=5
+
+# Sandbox: sees only its own state folder, no privileges, loopback network only.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+# PrivateDevices keeps the host /dev/shm writable and ProtectSystem=strict exempts /dev: hide it.
+InaccessiblePaths=/dev/shm
+PrivateIPC=yes
+ProtectProc=invisible
+ProcSubset=pid
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+SocketBindAllow=tcp:7400
+SocketBindAllow=tcp:7401
+SocketBindDeny=any
+UMask=0077
+MemoryMax=256M
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target

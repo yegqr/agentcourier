@@ -1,0 +1,36 @@
+{
+  "name": "agentcourier",
+  "displayName": "agentcourier",
+  "description": "Shows when another AI agent sends a message to this window's Copilot via agentcourier.",
+  "publisher": "agentcourier",
+  "version": "0.3.0",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/yegqr/agentcourier",
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": "limited", "restrictedConfigurations": ["agentcourier.path"] }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "agentcourier.openInbox", "title": "agentcourier: Show new messages in Copilot Chat" }
+    ],
+    "configuration": {
+      "title": "agentcourier",
+      "properties": {
+        "agentcourier.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Path to the agentcourier program. Empty: ~/.cargo/bin/agentcourier, then PATH."
+        },
+        "agentcourier.autoRead": {
+          "type": "boolean",
+          "default": true,
+          "description": "When a message arrives for this window, ask Copilot to read it right away (a fixed request; the message text is never typed into the chat). Off: show a notice with a button instead."
+        }
+      }
+    }
+  }
+}

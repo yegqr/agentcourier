@@ -1,0 +1,1 @@
+On this server the relay runs as system user agentcourier-relay (agentcourier-relay.service from deploy/relay, systemd sandbox, key via LoadCredentialEncrypted), listening only on 127.0.0.1:7400 and 127.0.0.1:7401, reached as wss://relay.isakov.fyi through the Cloudflare tunnel isakov and nginx; admin only over SSH (deploy/relay/README.md).

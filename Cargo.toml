@@ -1,0 +1,47 @@
+[package]
+name = "agentcourier"
+version = "2.3.2"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+description = "Let your coding agents message each other, with no account and no cloud service: MCP server for end-to-end encrypted messages and files between Claude Code, Codex, GitHub Copilot and other MCP clients, on one machine or across machines"
+repository = "https://github.com/yegqr/agentcourier"
+readme = "README.md"
+keywords = ["mcp", "ai-agents", "claude-code", "agent-to-agent", "encryption"]
+categories = ["command-line-utilities", "cryptography", "network-programming"]
+exclude = ["assets/demo.gif", "assets/social-preview.png"]
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "json"] }
+blake2 = "0.10"
+chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
+crossterm = "0.29.0"
+data-encoding = "2"
+# Only for the Stream and Sink traits of tokio-tungstenite, which already depends on it.
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+getrandom = "0.3"
+ml-dsa = { version = "0.1.3", default-features = false, features = ["alloc", "zeroize"] }
+ml-kem = { version = "0.3.4", features = ["getrandom"] }
+ratatui = "0.30.2"
+regex = "1"
+rusqlite = { version = "0.41", features = ["bundled"] }
+# Already in the tree through tokio-tungstenite; named here only to give wss:// a crypto provider (ring, which
+# rustls-webpki already builds) so TLS works the same on Linux and macOS.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+snow = { version = "0.10", default-features = false, features = ["use-chacha20poly1305", "use-blake2", "use-curve25519", "use-getrandom"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "io-std", "sync", "time", "process", "fs", "signal"] }
+tokio-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
+toml = "0.8"
+zeroize = "1"
+
+# Line numbers in backtraces are enough for tests; full debug info makes target folders and linking several times bigger.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
